@@ -1,0 +1,17 @@
+[project]
+name = "scribd2pdf"
+version = "1.0.0"
+description = "Baixa documentos do Scribd e gera PDF com OCR (texto pesquisavel)"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.55",
+    "pillow>=10",
+    "img2pdf>=0.5",
+    "ocrmypdf>=16",
+]
+
+[project.optional-dependencies]
+gui = ["pyinstaller>=6"]
+
+[tool.uv]
+package = false

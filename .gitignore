@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# build Windows
+build/
+dist/
+Output/
+*.spec.bak
+
+# tesseract embutido (opcional, grande)
+vendor/
+
+# saídas do downloader (regeneráveis) — ignoradas só na raiz
+/*.pdf
+/*.txt
