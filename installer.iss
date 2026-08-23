@@ -5,6 +5,7 @@ AppName=scribd2pdf
 AppVersion=1.1.0
 DefaultDirName={autopf}\scribd2pdf
 DefaultGroupName=scribd2pdf
+OutputDir=dist
 OutputBaseFilename=scribd2pdf-setup
 PrivilegesRequired=lowest
 Compression=lzma2
