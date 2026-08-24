@@ -1,4 +1,8 @@
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 import scribd2pdf as s
 
@@ -20,12 +24,41 @@ def demo():
     except s.MissingDependency as exc:
         raise AssertionError(f"preflight falhou nesta máquina: {exc}")
 
-    tessdata = Path(__file__).parent / "tessdata"
+    tessdata = ROOT / "tessdata"
     missing = [f for f in ("por", "eng") if not (tessdata / f"{f}.traineddata").exists()]
     assert not missing, f"traineddata ausentes no tessdata/: {missing}"
 
     print("demo OK")
 
 
-if __name__ == "__main__":
+def tui_smoke():
+    """constantes e composição da TUI (exige `uv sync --extra tui`)"""
+    try:
+        import asyncio
+
+        from textual.widgets import Input
+
+        from interfaces.tui import DEFAULT_DEST, ScribdApp
+    except ImportError:
+        return print("tui_smoke: pulado (textual não instalado)")
+    assert DEFAULT_DEST == Path.home() / "Downloads"
+
+    async def check():
+        app = ScribdApp()
+        async with app.run_test() as pilot:
+            assert app.query_one("#url", Input)
+            assert app.query_one("#dest", Input).value == str(DEFAULT_DEST)
+            assert app.query_one("#bar")
+            assert app.query_one("#log")
+
+    asyncio.run(check())
+    print("tui_smoke OK")
+
+
+def main():
     demo()
+    tui_smoke()
+
+
+if __name__ == "__main__":
+    main()

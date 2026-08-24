@@ -11,6 +11,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+tui = ["textual>=1.0"]
 gui = ["pyinstaller>=6"]
 
 [tool.uv]
