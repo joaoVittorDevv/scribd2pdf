@@ -1,8 +1,8 @@
 # scribd2pdf
 
 Baixa documentos do Scribd e gera PDF com texto pesquisável (OCR) + arquivo `.txt`.
-Duas interfaces sobre o mesmo pipeline: **CLI no Ubuntu** e **janela instalável no
-Windows**, ambas com etapa atual e barra de progresso em tempo real.
+Duas interfaces sobre o mesmo pipeline: **TUI no terminal (Ubuntu)** e **janela
+instalável no Windows**, ambas com etapa atual e barra de progresso em tempo real.
 
 O Scribd bloqueia bots e o download oficial exige login, mas os documentos são
 visualizáveis publicamente: o script renderiza cada página num Chrome headless,
@@ -10,35 +10,54 @@ captura em alta resolução, remove anúncios/overlays, monta o PDF e aplica OCR
 
 ## Estrutura
 
-| Arquivo | Papel |
+| Caminho | Papel |
 |---|---|
-| `scribd2pdf.py` | pipeline (captura → PDF → OCR) e CLI básica; `download()` é a API usada pelas duas apps |
-| `cli.py` | app Ubuntu: barra de progresso no terminal e `--list` |
-| `gui.py` | app Windows: janela tkinter (URL, pasta, lista, log, progresso) |
-| `scribd2pdf.spec` | build PyInstaller do executável Windows |
-| `installer.iss` | instalador Inno Setup |
-| `test_scribd2pdf.py` | self-check da lógica (`python test_scribd2pdf.py`) |
+| `scribd2pdf.py` | pipeline (captura → PDF → OCR); `download()` é a API usada pelas duas interfaces |
+| `interfaces/tui.py` | app Ubuntu: TUI Textual (URL, destino, log, progresso) |
+| `interfaces/windows.py` | app Windows: janela tkinter (URL, pasta, lista, log, progresso) |
+| `build/windows/scribd2pdf.spec` | build PyInstaller do executável Windows |
+| `build/windows/installer.iss` | instalador Inno Setup |
+| `tests/test_scribd2pdf.py` | self-check (`python tests/test_scribd2pdf.py`) |
+| `docs/PLANO_TUI.md` | plano da refatoração e decisão do framework |
 | `tessdata/` | dados de idioma do OCR (por + eng) |
 
-## Ubuntu CLI
+## Qual versão usar
+
+| | TUI (Ubuntu) | Instalador (Windows) |
+|---|---|---|
+| Como obter | `uv sync --extra tui` no repositório | baixar o `.exe` em Releases |
+| Precisa de Python | sim | não |
+| Onde roda | terminal Linux/macOS | Windows 10/11 |
+| Tesseract | do sistema (`apt install tesseract-ocr`) | embutido no instalador |
+| Navegador | Chrome/Chromium do sistema | Microsoft Edge já presente |
+| Destino padrão | `~/Downloads` (editável na tela) | `~/Downloads` (editável na janela) |
+| Progresso e log | sim | sim |
+| Cancelar download | sim (`c`) | sim (botão) |
+
+## Ubuntu TUI
 
 ```bash
 git clone git@github.com:joaoVittorDevv/scribd2pdf.git
 cd scribd2pdf
-uv sync
-uv run cli.py "https://www.scribd.com/document/465203268/BFP-Manual" ~/Downloads
-uv run cli.py --list ~/Downloads
+uv sync --extra tui
+uv run interfaces/tui.py
 ```
 
-A CLI mostra continuamente a etapa, a barra de progresso baseada nas páginas
-capturadas e, ao final, os caminhos do PDF e TXT. Também é possível usar o
-pipeline diretamente:
+A tela abre com o destino padrão `~/Downloads` já preenchido e editável. Cole a
+URL, ajuste idiomas/OCR e pressione **Baixar**: a etapa atual, o log e a barra de
+progresso são atualizados enquanto as páginas são capturadas.
+
+| Tecla | Ação |
+|---|---|
+| `Enter` (no campo URL) | inicia o download |
+| `c` | cancela o download em andamento |
+| `q` | sai |
+
+Para usar o pipeline sem interface (script ou automação):
 
 ```bash
-uv run scribd2pdf.py <url-do-scribd> [saida.pdf-ou-pasta] [opções]
+uv run scribd2pdf.py <url-do-scribd> [saida.pdf-ou-pasta] [--lang por+eng] [--max-pages N] [--no-ocr]
 ```
-
-Para executar sem `uv`, após `uv sync`: `.venv/bin/python cli.py ...`.
 
 | Opção | Padrão | Descrição |
 |---|---|---|
@@ -77,8 +96,8 @@ Releases são geradas automaticamente pelo GitHub Actions (`.github/workflows/wi
 ```powershell
 uv sync --extra gui
 Copy-Item "C:\Program Files\Tesseract-OCR" vendor\tesseract -Recurse
-uv run pyinstaller --clean -y scribd2pdf.spec
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+uv run pyinstaller --clean -y --workpath build/.pyinstaller build/windows/scribd2pdf.spec
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" build\windows\installer.iss
 ```
 
 O instalador gerado ficará em `dist\scribd2pdf-setup.exe`.
@@ -87,7 +106,7 @@ O Microsoft Edge que já acompanha Windows 10/11 substitui o Chrome — não é 
 
 ## Requisitos
 
-- **uv** (desenvolvimento/Ubuntu): `uv sync`
+- **uv** (desenvolvimento/Ubuntu): `uv sync --extra tui`
 - **Google Chrome**, Chromium ou, no Windows, Microsoft Edge
 - **tesseract** para OCR (`sudo apt install tesseract-ocr` no Ubuntu); os dados
   de idioma ficam no projeto em `tessdata/`
