@@ -29,9 +29,9 @@ jobs:
       - name: Gerar aplicação e instalador
         shell: pwsh
         run: |
-          uv run pyinstaller --clean -y scribd2pdf.spec
+          uv run pyinstaller --clean -y --workpath build/.pyinstaller build/windows/scribd2pdf.spec
           choco install innosetup --yes --no-progress
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" build/windows/installer.iss
 
       - name: Verificar instalação e OCR embutido
         shell: pwsh

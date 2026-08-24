@@ -1,10 +1,13 @@
-; installer.iss — instalador Windows (Inno Setup 6). Compile DEPOIS do PyInstaller.
-; Requer: dist\scribd2pdf\ gerado por `pyinstaller scribd2pdf.spec`
+; build/windows/installer.iss — instalador Windows (Inno Setup 6).
+; Compile a partir da raiz, DEPOIS do PyInstaller:
+;   ISCC.exe build\windows\installer.iss
+; Requer: dist\scribd2pdf\ gerado por build\windows\scribd2pdf.spec
 [Setup]
 AppName=scribd2pdf
 AppVersion=1.1.0
 DefaultDirName={autopf}\scribd2pdf
 DefaultGroupName=scribd2pdf
+SourceDir=..\..
 OutputDir=dist
 OutputBaseFilename=scribd2pdf-setup
 PrivilegesRequired=lowest
