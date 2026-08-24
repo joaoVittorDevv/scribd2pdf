@@ -39,9 +39,10 @@ jobs:
           $install = "$env:RUNNER_TEMP\scribd2pdf"
           $process = Start-Process dist/scribd2pdf-setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$install`"", "/LOG=`"$env:RUNNER_TEMP\install.log`"" -Wait -PassThru
           if ($process.ExitCode) { Get-Content "$env:RUNNER_TEMP\install.log"; throw "Instalador retornou $($process.ExitCode)" }
-          $tesseract = "$install\vendor\tesseract\tesseract.exe"
-          if (!(Test-Path "$install\scribd2pdf.exe") -or !(Test-Path $tesseract)) { Get-ChildItem $install -Recurse | Select-Object -First 30; throw "Instalação incompleta" }
-          & $tesseract --tessdata-dir "$install\tessdata" --list-langs | Tee-Object -Variable langs
+          $tesseract = "$install\_internal\vendor\tesseract\tesseract.exe"
+          $tessdata = "$install\_internal\tessdata"
+          if (!(Test-Path "$install\scribd2pdf.exe") -or !(Test-Path $tesseract)) { throw "Instalação incompleta" }
+          & $tesseract --tessdata-dir $tessdata --list-langs | Tee-Object -Variable langs
           if ($langs -notcontains "por" -or $langs -notcontains "eng") { throw "Idiomas de OCR ausentes" }
 
       - uses: actions/upload-artifact@v4
