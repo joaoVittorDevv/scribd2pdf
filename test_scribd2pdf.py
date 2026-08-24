@@ -19,6 +19,11 @@ def demo():
         s.preflight(no_ocr=False)
     except s.MissingDependency as exc:
         raise AssertionError(f"preflight falhou nesta máquina: {exc}")
+
+    tessdata = Path(__file__).parent / "tessdata"
+    missing = [f for f in ("por", "eng") if not (tessdata / f"{f}.traineddata").exists()]
+    assert not missing, f"traineddata ausentes no tessdata/: {missing}"
+
     print("demo OK")
 
 

@@ -54,24 +54,29 @@ A aplicação desktop possui interface gráfica (Tkinter) com campo para URL do 
 
 Para quem deseja apenas usar o programa sem precisar instalar Python ou configurar ambiente:
 
-- **Instalador pronto**: [`dist/scribd2pdf-setup.exe`](dist/scribd2pdf-setup.exe)
-- **Objetivo**: Fornecer uma experiência *plug-and-play* no Windows. O instalador já inclui:
-  - O aplicativo executável (`scribd2pdf.exe`) com interface gráfica.
-  - O motor **Tesseract OCR embutido** com dados de idioma (`por` e `eng`).
-  - Integração nativa com o **Microsoft Edge** (já presente no Windows 10/11) para renderização headless das páginas.
-  - Atalhos no Menu Iniciar e na Área de Trabalho (opcional).
+[![Download](https://img.shields.io/badge/Download-scribd2pdf--setup.exe-blue)](https://github.com/joaoVittorDevv/scribd2pdf/releases/latest/download/scribd2pdf-setup.exe)
 
-Basta baixar o arquivo `scribd2pdf-setup.exe` na pasta `dist/` e executar a instalação.
+O link acima baixa sempre a versão mais recente. Todas as versões ficam na página de [Releases](https://github.com/joaoVittorDevv/scribd2pdf/releases). O instalador já inclui:
+
+- O aplicativo executável (`scribd2pdf.exe`) com interface gráfica.
+- O motor **Tesseract OCR embutido** com dados de idioma (`por` e `eng`).
+- Integração nativa com o **Microsoft Edge** (já presente no Windows 10/11) para renderização headless das páginas.
+- Atalhos no Menu Iniciar e na Área de Trabalho (opcional).
+
+> O instalador não é assinado digitalmente; se o SmartScreen alertar "Editor desconhecido", clique em **Mais informações → Executar assim mesmo**.
 
 ---
 
 ### Gerar o instalador do zero no Windows (Desenvolvedores)
 
-1. Instale [Python 3.11+](https://python.org), [uv](https://docs.astral.sh/uv/) e [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+Releases são geradas automaticamente pelo GitHub Actions (`.github/workflows/windows-release.yml`): basta criar uma tag e enviá-la (`git tag v1.2.0 && git push origin v1.2.0`). Para build manual:
+
+1. Instale [Python 3.11+](https://python.org), [uv](https://docs.astral.sh/uv/), [Inno Setup 6](https://jrsoftware.org/isinfo.php) e o [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (instalado no sistema).
 2. No PowerShell, dentro da pasta do projeto:
 
 ```powershell
 uv sync --extra gui
+Copy-Item "C:\Program Files\Tesseract-OCR" vendor\tesseract -Recurse
 uv run pyinstaller --clean -y scribd2pdf.spec
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
 ```

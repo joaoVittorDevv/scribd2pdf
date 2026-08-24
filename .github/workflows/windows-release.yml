@@ -1,0 +1,56 @@
+name: Windows release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências
+        shell: pwsh
+        run: |
+          uv sync --extra gui
+          choco install tesseract --yes --no-progress
+          $source = Split-Path (Get-Command tesseract.exe).Source
+          New-Item vendor -ItemType Directory -Force
+          Copy-Item $source vendor/tesseract -Recurse
+
+      - name: Gerar aplicação e instalador
+        shell: pwsh
+        run: |
+          uv run pyinstaller --clean -y scribd2pdf.spec
+          choco install innosetup --yes --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+
+      - name: Verificar instalação e OCR embutido
+        shell: pwsh
+        run: |
+          $install = "$env:RUNNER_TEMP\scribd2pdf"
+          Start-Process dist/scribd2pdf-setup.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$install" -Wait
+          $tesseract = "$install\vendor\tesseract\tesseract.exe"
+          if (!(Test-Path "$install\scribd2pdf.exe") -or !(Test-Path $tesseract)) { throw "Instalação incompleta" }
+          & $tesseract --tessdata-dir "$install\tessdata" --list-langs | Tee-Object -Variable langs
+          if ($langs -notcontains "por" -or $langs -notcontains "eng") { throw "Idiomas de OCR ausentes" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scribd2pdf-windows
+          path: dist/scribd2pdf-setup.exe
+
+      - name: Publicar GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/scribd2pdf-setup.exe --generate-notes --title "scribd2pdf $env:GITHUB_REF_NAME"

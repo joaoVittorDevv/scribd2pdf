@@ -5,8 +5,7 @@ __pycache__/
 
 # build Windows
 build/
-dist/*
-!dist/*.exe
+dist/
 Output/
 *.spec.bak
 

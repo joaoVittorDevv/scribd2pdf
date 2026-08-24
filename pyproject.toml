@@ -1,6 +1,6 @@
 [project]
 name = "scribd2pdf"
-version = "1.0.0"
+version = "1.1.0"
 description = "Baixa documentos do Scribd e gera PDF com OCR (texto pesquisavel)"
 requires-python = ">=3.11"
 dependencies = [
