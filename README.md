@@ -48,36 +48,37 @@ Para executar sem `uv`, após `uv sync`: `.venv/bin/python cli.py ...`.
 
 ## Windows GUI e instalador
 
-A janela contém URL, seletor da pasta destino, lista dos PDFs baixados, log da
-etapa atual e barra de progresso. Duplo clique abre um arquivo da lista.
+A aplicação desktop possui interface gráfica (Tkinter) com campo para URL do documento, seletor da pasta de destino, lista dos PDFs baixados (com duplo clique para abrir), log de etapas e barra de progresso em tempo real.
 
-### Gerar no Windows
+### 📥 Download do Instalador Pronto (Windows)
 
-1. Instale [Python 3.11+](https://python.org),
-   [uv](https://docs.astral.sh/uv/) e
-   [Inno Setup 6](https://jrsoftware.org/isinfo.php).
-2. No PowerShell, dentro do projeto:
+Para quem deseja apenas usar o programa sem precisar instalar Python ou configurar ambiente:
+
+- **Instalador pronto**: [`dist/scribd2pdf-setup.exe`](dist/scribd2pdf-setup.exe)
+- **Objetivo**: Fornecer uma experiência *plug-and-play* no Windows. O instalador já inclui:
+  - O aplicativo executável (`scribd2pdf.exe`) com interface gráfica.
+  - O motor **Tesseract OCR embutido** com dados de idioma (`por` e `eng`).
+  - Integração nativa com o **Microsoft Edge** (já presente no Windows 10/11) para renderização headless das páginas.
+  - Atalhos no Menu Iniciar e na Área de Trabalho (opcional).
+
+Basta baixar o arquivo `scribd2pdf-setup.exe` na pasta `dist/` e executar a instalação.
+
+---
+
+### Gerar o instalador do zero no Windows (Desenvolvedores)
+
+1. Instale [Python 3.11+](https://python.org), [uv](https://docs.astral.sh/uv/) e [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+2. No PowerShell, dentro da pasta do projeto:
 
 ```powershell
 uv sync --extra gui
-uv run pyinstaller --clean scribd2pdf.spec
+uv run pyinstaller --clean -y scribd2pdf.spec
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-O instalador ficará em `Output\scribd2pdf-setup.exe`.
+O instalador gerado ficará em `dist\scribd2pdf-setup.exe`.
 
-O Microsoft Edge que já acompanha Windows 10/11 substitui o Chrome — não é
-necessário instalá-lo. Para OCR, há duas alternativas:
-
-- **Instalado no sistema:** instale o build da
-  [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki); o app encontra
-  `tesseract.exe` pelo `PATH`.
-- **Embutido no instalador:** antes do build, copie a pasta completa do
-  Tesseract para `vendor\tesseract\`, de modo que exista
-  `vendor\tesseract\tesseract.exe`. O arquivo `.spec` a inclui automaticamente.
-
-Sem Tesseract o modo **sem OCR** continua funcionando; se o usuário selecionar
-OCR, o aplicativo falha antes do download e mostra as instruções de instalação.
+O Microsoft Edge que já acompanha Windows 10/11 substitui o Chrome — não é necessário instalá-lo. O Tesseract OCR já vem embutido via `vendor/tesseract/`, mas se desejar usar uma versão do sistema, o aplicativo também reconhece `tesseract.exe` automaticamente através do `PATH`.
 
 ## Requisitos
 
