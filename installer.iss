@@ -8,7 +8,8 @@ DefaultGroupName=scribd2pdf
 OutputDir=dist
 OutputBaseFilename=scribd2pdf-setup
 PrivilegesRequired=lowest
-Compression=lzma2
+Compression=lzma2/ultra64
+InternalCompressLevel=ultra
 SolidCompression=yes
 
 [Files]
