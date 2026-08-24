@@ -1193,8 +1193,8 @@ wheels = [
 
 [[package]]
 name = "scribd2pdf"
-version = "1.1.0"
-source = { virtual = "." }
+version = "1.2.0"
+source = { editable = "." }
 dependencies = [
     { name = "img2pdf" },
     { name = "ocrmypdf" },

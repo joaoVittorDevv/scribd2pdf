@@ -12,20 +12,21 @@ captura em alta resolução, remove anúncios/overlays, monta o PDF e aplica OCR
 
 | Caminho | Papel |
 |---|---|
-| `scribd2pdf.py` | pipeline (captura → PDF → OCR); `download()` é a API usada pelas duas interfaces |
-| `interfaces/tui.py` | app Ubuntu: TUI Textual (URL, destino, log, progresso) |
-| `interfaces/windows.py` | app Windows: janela tkinter (URL, pasta, lista, log, progresso) |
+| `scribd2pdf/__init__.py` | pipeline (captura → PDF → OCR); `download()` é a API usada pelas duas interfaces |
+| `scribd2pdf/tui.py` | app Ubuntu: TUI Textual (URL, destino, log, progresso) |
+| `scribd2pdf/windows.py` | app Windows: janela tkinter (URL, pasta, lista, log, progresso) |
+| `scribd2pdf/tessdata/` | dados de idioma do OCR (por + eng) |
 | `build/windows/scribd2pdf.spec` | build PyInstaller do executável Windows |
 | `build/windows/installer.iss` | instalador Inno Setup |
 | `tests/test_scribd2pdf.py` | self-check (`python tests/test_scribd2pdf.py`) |
 | `docs/PLANO_TUI.md` | plano da refatoração e decisão do framework |
-| `tessdata/` | dados de idioma do OCR (por + eng) |
 
 ## Qual versão usar
 
 | | TUI (Ubuntu) | Instalador (Windows) |
 |---|---|---|
-| Como obter | `uv sync --extra tui` no repositório | baixar o `.exe` em Releases |
+| Como obter | `uv tool install --extra tui git+https://github.com/joaoVittorDevv/scribd2pdf` | baixar o `.exe` em Releases |
+| Comando | `scribd2pdf-tui` | atalho do Menu Iniciar |
 | Precisa de Python | sim | não |
 | Onde roda | terminal Linux/macOS | Windows 10/11 |
 | Tesseract | do sistema (`apt install tesseract-ocr`) | embutido no instalador |
@@ -36,11 +37,23 @@ captura em alta resolução, remove anúncios/overlays, monta o PDF e aplica OCR
 
 ## Ubuntu TUI
 
+### Instalar (usuário final)
+
+```bash
+uv tool install --extra tui git+https://github.com/joaoVittorDevv/scribd2pdf
+scribd2pdf-tui
+```
+
+Requisitos de sistema: `uv` (ou pip/pipx), `tesseract-ocr` e um Chromium.
+Atualizar depois: `uv tool upgrade scribd2pdf`. Desinstalar: `uv tool uninstall scribd2pdf`.
+
+### Rodar a partir do clone (desenvolvimento)
+
 ```bash
 git clone git@github.com:joaoVittorDevv/scribd2pdf.git
 cd scribd2pdf
 uv sync --extra tui
-uv run interfaces/tui.py
+uv run python -m scribd2pdf.tui
 ```
 
 A tela abre com o destino padrão `~/Downloads` já preenchido e editável. Cole a
@@ -53,10 +66,11 @@ progresso são atualizados enquanto as páginas são capturadas.
 | `c` | cancela o download em andamento |
 | `q` | sai |
 
-Para usar o pipeline sem interface (script ou automação):
+Para usar o pipeline sem interface (script ou automação), com o pacote instalado:
 
 ```bash
-uv run scribd2pdf.py <url-do-scribd> [saida.pdf-ou-pasta] [--lang por+eng] [--max-pages N] [--no-ocr]
+scribd2pdf <url-do-scribd> [saida.pdf-ou-pasta] [--lang por+eng] [--max-pages N] [--no-ocr]
+# ou, no clone: uv run python -m scribd2pdf <url> [opções]
 ```
 
 | Opção | Padrão | Descrição |
@@ -109,13 +123,13 @@ O Microsoft Edge que já acompanha Windows 10/11 substitui o Chrome — não é 
 - **uv** (desenvolvimento/Ubuntu): `uv sync --extra tui`
 - **Google Chrome**, Chromium ou, no Windows, Microsoft Edge
 - **tesseract** para OCR (`sudo apt install tesseract-ocr` no Ubuntu); os dados
-  de idioma ficam no projeto em `tessdata/`
+  de idioma viajam no pacote, em `scribd2pdf/tessdata/`
 
 ## Idiomas do OCR
 
-Os `traineddata` ficam em `tessdata/` (por + eng incluídos). Para adicionar:
+Os `traineddata` ficam em `scribd2pdf/tessdata/` (por + eng incluídos). Para adicionar:
 baixe `<lang>.traineddata` de
-[tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) para `tessdata/`
+[tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) para `scribd2pdf/tessdata/`
 e use `--lang <lang>`.
 
 ## Limitações

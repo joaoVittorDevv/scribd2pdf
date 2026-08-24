@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """scribd2pdf TUI (Ubuntu) — interface de terminal com progresso em tempo real.
 
-Uso (na raiz do projeto):
-    uv run interfaces/tui.py
+Uso (instalado):    scribd2pdf-tui
+Uso (no repositório): uv run python -m scribd2pdf.tui
 """
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # achar scribd2pdf
 
 import scribd2pdf
 from textual import work
@@ -107,5 +104,10 @@ class ScribdApp(App):
         self.query_one("#status", Label).update(msg)
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Entry point do comando `scribd2pdf-tui`."""
     ScribdApp().run()
+
+
+if __name__ == "__main__":
+    main()

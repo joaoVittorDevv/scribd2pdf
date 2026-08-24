@@ -7,12 +7,12 @@ from pathlib import Path
 ROOT = Path(SPECPATH).resolve().parents[1]  # raiz do repositório
 
 # O hook oficial do Playwright inclui seu driver Node no executável.
-datas = [(str(ROOT / "tessdata"), "tessdata")]
+datas = [(str(ROOT / "scribd2pdf" / "tessdata"), "tessdata")]
 if (ROOT / "vendor/tesseract").is_dir():     # opcional: tesseract embutido
     datas.append((str(ROOT / "vendor/tesseract"), "vendor/tesseract"))
 
 a = Analysis(
-    [str(ROOT / "interfaces" / "windows.py")],
+    [str(ROOT / "scribd2pdf" / "windows.py")],
     pathex=[str(ROOT)],
     datas=datas,
     hiddenimports=["scribd2pdf", "PIL._tkinter_finder", "img2pdf", "ocrmypdf"],

@@ -6,10 +6,15 @@ lista dos arquivos já baixados, log de etapas e barra de progresso real
 (páginas capturadas / total). Sem login, sem firula visual.
 """
 import queue
+import sys
 import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, ttk
+
+# execução direta a partir da raiz do repositório (build congelado resolve via pathex)
+if not getattr(sys, "frozen", False):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import scribd2pdf
 

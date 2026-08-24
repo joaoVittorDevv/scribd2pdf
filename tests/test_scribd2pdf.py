@@ -24,9 +24,9 @@ def demo():
     except s.MissingDependency as exc:
         raise AssertionError(f"preflight falhou nesta máquina: {exc}")
 
-    tessdata = ROOT / "tessdata"
-    missing = [f for f in ("por", "eng") if not (tessdata / f"{f}.traineddata").exists()]
-    assert not missing, f"traineddata ausentes no tessdata/: {missing}"
+    missing = [f for f in ("por", "eng")
+               if not (s.TESSDATA / f"{f}.traineddata").exists()]
+    assert not missing, f"traineddata ausentes em {s.TESSDATA}: {missing}"
 
     print("demo OK")
 
@@ -38,7 +38,7 @@ def tui_smoke():
 
         from textual.widgets import Input
 
-        from interfaces.tui import DEFAULT_DEST, ScribdApp
+        from scribd2pdf.tui import DEFAULT_DEST, ScribdApp
     except ImportError:
         return print("tui_smoke: pulado (textual não instalado)")
     assert DEFAULT_DEST == Path.home() / "Downloads"
