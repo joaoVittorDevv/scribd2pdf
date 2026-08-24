@@ -3,12 +3,8 @@
 # Gera dist\scribd2pdf\scribd2pdf.exe (pasta única, pronta para o Inno Setup).
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files
-
-# o driver Node do Playwright é carregado em runtime — sem isto o exe
-# congela na abertura do documento (chromium.launch nunca retorna)
-datas = collect_data_files("playwright", includes="driver/**")
-datas.append(("tessdata", "tessdata"))
+# O hook oficial do Playwright inclui seu driver Node no executável.
+datas = [("tessdata", "tessdata")]
 if Path("vendor/tesseract").is_dir():          # opcional: tesseract embutido
     datas.append(("vendor/tesseract", "vendor/tesseract"))
 
